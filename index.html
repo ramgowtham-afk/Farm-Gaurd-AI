@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>FarmGuard AI | Real-time Plant Disease Detection</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ===== CSS Variables ===== */
+        :root {
+            /* Agriculture Color Palette */
+            --primary-green: #2e7d32;
+            --accent-green: #4caf50;
+            --light-green: #e8f5e9;
+            --dark-green: #1b5e20;
+            --earth-brown: #8d6e63;
+            --sun-yellow: #ff9800;
+            --warning-red: #f44336;
+            --info-blue: #2196f3;
+            
+            /* Gradients */
+            --gradient-primary: linear-gradient(135deg, var(--primary-green) 0%, var(--accent-green) 100%);
+            --gradient-warning: linear-gradient(135deg, var(--sun-yellow) 0%, #ffb74d 100%);
+            --gradient-danger: linear-gradient(135deg, var(--warning-red) 0%, #ef5350 100%);
+            
+            /* UI Variables */
+            --shadow-sm: 0 4px 12px rgba(46, 125, 50, 0.08);
+            --shadow-md: 0 8px 24px rgba(46, 125, 50, 0.12);
+            --shadow-lg: 0 16px 48px rgba(46, 125, 50, 0.15);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 20px;
+            --radius-xl: 32px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* ===== Base Styles ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f8fdf8 0%, #f1f8e9 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* ===== Typography ===== */
+        h1, h2, h3, h4, h5 {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 600;
+            color: var(--dark-green);
+        }
+
+        h1 { font-size: 2.8rem; margin-bottom: 1.5rem; }
+        h2 { font-size: 2.2rem; margin-bottom: 1.2rem; }
+        h3 { font-size: 1.5rem; margin-bottom: 1rem; }
+
+        .text-center { text-align: center; }
+        .text-gradient {
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* ===== Layout ===== */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        section {
+            padding: 4rem 0;
+        }
+
+        /* ===== Hero Section ===== */
+        .hero {
+            background: linear-gradient(rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.95)),
+                        url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80');
+            background-size: cover;
+            background-position: center;
+            text-align: center;
+            padding: 8rem 0 4rem;
+        }
+
+        .hero h1 {
+            font-size: 3.2rem;
+            line-height: 1.2;
+        }
+
+        .hero-subtitle {
+            font-size: 1.3rem;
+            color: #555;
+            max-width: 700px;
+            margin: 0 auto 2rem;
+        }
+
+        /* ===== Upload Section ===== */
+        .upload-section {
+            background: white;
+            border-radius: var(--radius-xl);
+            padding: 3rem;
+            margin: 2rem auto;
+            max-width: 800px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .upload-area {
+            border: 3px dashed #c8e6c9;
+            border-radius: var(--radius-lg);
+            padding: 3rem 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            background: var(--light-green);
+            margin: 2rem 0;
+        }
+
+        .upload-area:hover {
+            border-color: var(--accent-green);
+            background: rgba(76, 175, 80, 0.1);
+        }
+
+        .upload-area i {
+            font-size: 4rem;
+            color: var(--accent-green);
+            margin-bottom: 1rem;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        /* ===== Buttons ===== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 1rem 2rem;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 1rem;
+        }
+
+        .btn-primary {
+            background: var(--gradient-primary);
+            color: white;
+            box-shadow: 0 4px 15px rgba(46, 125, 50, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(46, 125, 50, 0.4);
+        }
+
+        .btn-large {
+            padding: 1.2rem 2.5rem;
+            font-size: 1.1rem;
+        }
+
+        /* ===== Results Section ===== */
+        .results-section {
+            background: white;
+            border-radius: var(--radius-xl);
+            padding: 3rem;
+            margin: 2rem auto;
+            max-width: 1000px;
+            box-shadow: var(--shadow-lg);
+            display: none;
+        }
+
+        .disease-header {
+            background: var(--light-green);
+            padding: 2rem;
+            border-radius: var(--radius-lg);
+            margin-bottom: 2rem;
+            border-left: 5px solid var(--accent-green);
+        }
+
+        .confidence-meter {
+            width: 100%;
+            background: #e0e0e0;
+            height: 10px;
+            border-radius: 5px;
+            margin: 1rem 0;
+            overflow: hidden;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: var(--gradient-primary);
+            width: 0;
+            transition: width 2s ease;
+        }
+
+        /* ===== Treatment Cards ===== */
+        .treatment-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .treatment-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-sm);
+            border-top: 4px solid transparent;
+            transition: var(--transition);
+        }
+
+        .treatment-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .treatment-card.organic {
+            border-color: var(--accent-green);
+        }
+
+        .treatment-card.chemical {
+            border-color: var(--warning-red);
+        }
+
+        .treatment-card.prevention {
+            border-color: var(--info-blue);
+        }
+
+        /* ===== Disease Gallery ===== */
+        .gallery-section {
+            background: var(--light-green);
+            padding: 4rem 0;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .disease-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+        }
+
+        .disease-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .disease-image {
+            height: 200px;
+            overflow: hidden;
+        }
+
+        .disease-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: var(--transition);
+        }
+
+        .disease-card:hover .disease-image img {
+            transform: scale(1.1);
+        }
+
+        .disease-info {
+            padding: 1.5rem;
+        }
+
+        /* ===== Footer ===== */
+        footer {
+            background: var(--dark-green);
+            color: white;
+            padding: 3rem 0;
+            text-align: center;
+        }
+
+        /* ===== Responsive Design ===== */
+        @media (max-width: 768px) {
+            h1 { font-size: 2.2rem; }
+            h2 { font-size: 1.8rem; }
+            
+            .upload-section,
+            .results-section {
+                padding: 2rem;
+                margin: 1rem;
+            }
+            
+            .treatment-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <h1 class="text-gradient">FarmGuard AI</h1>
+            <p class="hero-subtitle">Edge AI-powered plant disease detection for farmers. Upload a photo, get instant diagnosis and treatment solutions.</p>
+            
+            <div class="quick-stats">
+                <div style="display: flex; justify-content: center; gap: 3rem; margin: 2rem 0;">
+                    <div class="stat">
+                        <h3>95%</h3>
+                        <p>Detection Accuracy</p>
+                    </div>
+                    <div class="stat">
+                        <h3>50+</h3>
+                        <p>Diseases Identified</p>
+                    </div>
+                    <div class="stat">
+                        <h3>3s</h3>
+                        <p>Analysis Time</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Upload Section -->
+        <section class="upload-section">
+            <h2 class="text-center"><i class="fas fa-camera"></i> Upload Plant Image</h2>
+            <p class="text-center">Take or upload a clear photo of the affected plant leaves</p>
+            
+            <div class="upload-area" id="uploadArea">
+                <i class="fas fa-cloud-upload-alt"></i>
+                <h3>Click to Upload or Drag & Drop</h3>
+                <p>Supported: JPG, PNG (Max: 5MB)</p>
+                <input type="file" id="fileInput" class="file-input" accept="image/*" capture="environment">
+            </div>
+            
+            <div class="file-info" id="fileInfo" style="text-align: center; margin: 1rem 0; min-height: 30px;"></div>
+            
+            <div class="preview-container" id="previewContainer" style="display: none; text-align: center; margin: 2rem 0;">
+                <img id="imagePreview" style="max-width: 400px; max-height: 300px; border-radius: var(--radius-md);">
+            </div>
+            
+            <div class="text-center">
+                <button id="analyzeBtn" class="btn btn-primary btn-large">
+                    <i class="fas fa-search"></i> Analyze with Edge AI
+                </button>
+                <button id="cameraBtn" class="btn" style="background: var(--info-blue); color: white; margin-left: 1rem;">
+                    <i class="fas fa-camera"></i> Use Camera
+                </button>
+            </div>
+        </section>
+
+        <!-- Results Section -->
+        <section class="results-section" id="resultsSection">
+            <div class="disease-header">
+                <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
+                    <i class="fas fa-leaf" style="font-size: 2.5rem; color: var(--accent-green);"></i>
+                    <div>
+                        <h2 id="diseaseName">Disease Detected</h2>
+                        <p id="diseaseDescription" style="color: #666;"></p>
+                    </div>
+                </div>
+                
+                <div class="confidence-meter">
+                    <div class="confidence-fill" id="confidenceFill"></div>
+                </div>
+                <p id="confidenceText" style="font-weight: 600; color: var(--primary-green);"></p>
+            </div>
+
+            <!-- Affected Plant Info -->
+            <div class="affected-info" style="background: #fff8e1; padding: 1.5rem; border-radius: var(--radius-lg); margin: 2rem 0;">
+                <h3><i class="fas fa-info-circle" style="color: var(--sun-yellow);"></i> About This Disease</h3>
+                <div id="diseaseDetails" style="margin-top: 1rem;"></div>
+            </div>
+
+            <!-- Treatment Solutions -->
+            <h3><i class="fas fa-prescription-bottle-alt" style="color: var(--accent-green);"></i> Recommended Solutions</h3>
+            <div class="treatment-grid" id="treatmentGrid"></div>
+
+            <!-- Preventive Measures -->
+            <div style="background: #e3f2fd; padding: 1.5rem; border-radius: var(--radius-lg); margin: 2rem 0;">
+                <h3><i class="fas fa-shield-alt" style="color: var(--info-blue);"></i> Preventive Measures</h3>
+                <div id="preventiveMeasures" style="margin-top: 1rem;"></div>
+            </div>
+
+            <!-- Reference Images -->
+            <h3><i class="fas fa-images" style="color: var(--primary-green);"></i> Reference Images</h3>
+            <div id="referenceImages" class="gallery-grid" style="margin-top: 1rem;"></div>
+        </section>
+
+        <!-- Disease Database -->
+        <section class="gallery-section">
+            <div class="container">
+                <h2 class="text-center">Common Plant Diseases in Our Database</h2>
+                <p class="text-center" style="color: #666; max-width: 800px; margin: 0 auto 2rem;">Click on any disease to see details and prevention methods</p>
+                
+                <div class="gallery-grid" id="diseaseGallery"></div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <h3>FarmGuard AI</h3>
+            <p>Empowering farmers with AI-driven plant disease detection</p>
+            <div style="margin-top: 2rem;">
+                <button class="btn" style="background: white; color: var(--primary-green);" onclick="showFAQ()">
+                    <i class="fas fa-question-circle"></i> FAQ
+                </button>
+                <button class="btn" style="background: var(--accent-green); color: white; margin-left: 1rem;" onclick="showContact()">
+                    <i class="fas fa-phone"></i> Contact Support
+                </button>
+            </div>
+            <p style="margin-top: 2rem; color: rgba(255,255,255,0.7); font-size: 0.9rem;">
+                Powered by Advanced AI Technology • Available in regional languages • Free for farmers
+            </p>
+        </div>
+    </footer>
+
+    <!-- FAQ Modal -->
+    <div id="faqModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+        <div style="background: white; padding: 2rem; border-radius: var(--radius-lg); max-width: 600px; max-height: 80vh; overflow-y: auto;">
+            <h2>Frequently Asked Questions</h2>
+            <div style="margin-top: 1.5rem;">
+                <h4>How does it work?</h4>
+                <p>Our AI model analyzes plant images securely on our servers to provide accurate diagnosis.</p>
+                
+                <h4 style="margin-top: 1rem;">Is it free for farmers?</h4>
+                <p>Yes, completely free for all farmers.</p>
+                
+                <h4 style="margin-top: 1rem;">Which crops are supported?</h4>
+                <p>Tomato, Potato, Rice, Corn, Wheat, and 20+ other major crops.</p>
+                
+                <h4 style="margin-top: 1rem;">How accurate is it?</h4>
+                <p>95% accuracy based on millions of training images.</p>
+            </div>
+            <button onclick="closeModal()" class="btn" style="margin-top: 2rem; background: var(--primary-green); color: white;">Close</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script></body>
+</html>
